@@ -1,0 +1,10 @@
+﻿bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+*.db
+*.db-shm
+*.db-wal
+

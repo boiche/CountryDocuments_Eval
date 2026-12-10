@@ -1,0 +1,78 @@
+﻿### Country Document Submission â€“ walkthrough
+### Run the API first: dotnet run --project CountryDocumentSubmission.Api --launch-profile http
+@base = http://localhost:5113/api
+@editor = ard-editor-ana
+@reviewer = ard-reviewer-mila
+
+### Who am I?
+GET {{base}}/me
+X-User-Id: {{editor}}
+
+### Eligible reviewers for my country
+GET {{base}}/reviewers
+X-User-Id: {{editor}}
+
+### 1. Create a submission (Editor)
+# @name create
+POST {{base}}/submissions
+X-User-Id: {{editor}}
+Content-Type: application/json
+
+{ "title": "Annual immunisation coverage report" }
+
+###
+@id = {{create.response.body.id}}
+
+### 2. Upload the document and submit the decision step (Editor)
+POST {{base}}/submissions/{{id}}/decision/submit
+X-User-Id: {{editor}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="reviewerId"
+
+{{reviewer}}
+--b
+Content-Disposition: form-data; name="note"
+
+First draft for review
+--b
+Content-Disposition: form-data; name="file"; filename="report-v1.pdf"
+Content-Type: application/pdf
+
+%PDF-1.7
+Fictional report, version 1
+--b--
+
+### 3a. Return for revision (assigned Reviewer)
+POST {{base}}/submissions/{{id}}/decision/return
+X-User-Id: {{reviewer}}
+Content-Type: application/json
+
+{ "comment": "Please add the regional breakdown." }
+
+### 3b. ...then resubmit step 2 above with a new file, and approve (assigned Reviewer)
+POST {{base}}/submissions/{{id}}/decision/approve
+X-User-Id: {{reviewer}}
+Content-Type: application/json
+
+{ "comment": "Approved." }
+
+### 4. Complete distribution (Editor)
+POST {{base}}/submissions/{{id}}/distribution
+X-User-Id: {{editor}}
+Content-Type: application/json
+
+{ "recipientId": "ard-ministry-health" }
+
+### Submission details: steps, rounds, document versions
+GET {{base}}/submissions/{{id}}
+X-User-Id: {{reviewer}}
+
+### Audit trail
+GET {{base}}/submissions/{{id}}/audit
+X-User-Id: {{reviewer}}
+
+### Another country cannot see it (404)
+GET {{base}}/submissions/{{id}}
+X-User-Id: brv-editor-lea
