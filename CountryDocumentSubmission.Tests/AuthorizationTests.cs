@@ -117,7 +117,7 @@ public sealed class AuthorizationTests : ApiTestBase
     public async Task Editors_create_submissions_only_for_their_own_country()
     {
         var created = await CreateSubmissionAsync(Users.BrvEditor);
-        Assert.Equal(Borvania, created.CountryCode);
+        Assert.Equal(Romania, created.CountryCode);
     }
 
     [Fact]

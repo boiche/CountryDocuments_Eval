@@ -16,7 +16,7 @@ public sealed class WorkflowTests : ApiTestBase
     {
         var created = await CreateSubmissionAsync(Users.ArdEditor);
         Assert.Equal(SubmissionStatus.Draft, created.Status);
-        Assert.Equal(Arendia, created.CountryCode);
+        Assert.Equal(Bulgaria, created.CountryCode);
 
         var submitted = await ReadAsync<SubmissionDetails>(
             await SubmitDecisionAsync(Users.ArdEditor, created.Id, Users.ArdReviewer, Pdf("v1"), note: "Please review"));
@@ -87,6 +87,22 @@ public sealed class WorkflowTests : ApiTestBase
             [AuditAction.SubmissionCreated, AuditAction.DecisionSubmitted, AuditAction.DecisionReturned,
              AuditAction.DecisionSubmitted, AuditAction.DecisionApproved, AuditAction.DistributionCompleted],
             audit.Select(a => a.Action));
+    }
+
+    [Fact]
+    public async Task Enums_are_returned_as_readable_names()
+    {
+        var response = await As(Users.ArdEditor).PostAsJsonAsync("/api/submissions", new CreateSubmissionRequest("Readable"), Json);
+        await ExpectStatus(response, HttpStatusCode.Created);
+
+        using var json = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = json.RootElement;
+        Assert.Equal("Draft", root.GetProperty("status").GetString());
+        Assert.Equal("NotStarted", root.GetProperty("decisionStep").GetProperty("status").GetString());
+        Assert.Equal("Locked", root.GetProperty("distributionStep").GetProperty("status").GetString());
+
+        var me = await As(Users.ArdEditor).GetStringAsync("/api/me");
+        Assert.Contains("\"role\":\"CountryEditor\"", me);
     }
 
     [Fact]

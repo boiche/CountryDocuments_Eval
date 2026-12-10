@@ -13,13 +13,12 @@ public static class SubmissionEndpoints
         var api = app.MapGroup("/api").RequireAuthorization();
 
         api.MapGet("/me", (ClaimsPrincipal user, SubmissionService svc, CancellationToken ct) =>
-            svc.GetUserAsync(user.ToActor().UserId, ct));
+            svc.GetUserAsync(user.ToActor().UserId, ct)).WithTags("Lookups");
 
-        // Lookups the Editor needs to fill in the two steps, already scoped to the caller's country.
         api.MapGet("/reviewers", (ClaimsPrincipal user, SubmissionService svc, CancellationToken ct) =>
-            svc.ListEligibleReviewersAsync(user.ToActor(), ct));
+            svc.ListEligibleReviewersAsync(user.ToActor(), ct)).WithTags("Lookups");
         api.MapGet("/recipients", (ClaimsPrincipal user, SubmissionService svc, CancellationToken ct) =>
-            svc.ListRecipientsAsync(user.ToActor(), ct));
+            svc.ListRecipientsAsync(user.ToActor(), ct)).WithTags("Lookups");
 
         var submissions = api.MapGroup("/submissions").WithTags("Submissions");
 

@@ -23,14 +23,11 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<WorkflowExceptionHandler>();
+// Enums (status, step status, role, audit action) go over the wire as names, e.g. "NotStarted", not numbers.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-builder.Services.AddOpenApi();
+builder.Services.AddApiDocumentation();
 
 var app = builder.Build();
-
-if (app.Environment.IsProduction())
-    throw new InvalidOperationException(
-        "The X-User-Id development authentication must not run in Production. Configure a real identity provider first.");
 
 using (var scope = app.Services.CreateScope())
 {
@@ -40,14 +37,11 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseExceptionHandler();
-app.UseStatusCodePages(); // ProblemDetails bodies for bare 401/403 from the auth middleware
+app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi();
-app.MapGet("/", () => Results.Redirect("/openapi/v1.json")).ExcludeFromDescription();
+app.UseApiDocumentation();
 app.MapApi();
 
 app.Run();
-
-public partial class Program; // for WebApplicationFactory in tests

@@ -8,8 +8,8 @@ namespace CountryDocumentSubmission.Tests;
 /// <summary>Snapshots and audit entries cannot be rewritten, and concurrent decisions cannot both win.</summary>
 public sealed class HistoryIntegrityTests : ApiTestBase
 {
-    private static readonly Actor Editor = new(Users.ArdEditor, UserRole.CountryEditor, Arendia);
-    private static readonly Actor Reviewer = new(Users.ArdReviewer, UserRole.CountryReviewer, Arendia);
+    private static readonly Actor Editor = new(Users.ArdEditor, UserRole.CountryEditor, Bulgaria);
+    private static readonly Actor Reviewer = new(Users.ArdReviewer, UserRole.CountryReviewer, Bulgaria);
 
     private async Task<Guid> SeedSubmittedAsync()
     {
